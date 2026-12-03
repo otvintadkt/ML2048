@@ -18,7 +18,7 @@ class Table:
 		self._table = [list(row) for row in zip(*self._table)][::-1]
 
 	def move_right(self) -> bool:
-		is_setted = [[False for i in range(self.n)] for j in range(self.n)]
+		is_setted = [[False] * self.n for _ in range(self.n)]
 		changed = False
 		for row_id in range(self.n):
 			row = self._table[row_id]

@@ -36,14 +36,9 @@ class Window(arcade.Window):
 		draw_table(self.table_size, self._game._table._table)
 
 	def on_key_press(self, symbol: int, modifiers: int) -> EVENT_HANDLE_STATE:
-		print("WWWW")
 		moves = {arcade.key.W: "U", arcade.key.A: "L", arcade.key.S: "D", arcade.key.D: "R"}
-		print(symbol)
-		print(arcade.key.W)
 		move = moves.get(symbol, -1)
 		if move != -1:
-			print("ZZZ")
-			print(self._game._table)
 			self._game.make_move_key_press(move)
 
 def run():
