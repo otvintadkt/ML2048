@@ -6,7 +6,8 @@ CELL_SIZE = 120
 CELL_INDENT = 5
 INDENT_X = (WINDOW_WIDTH - CELL_SIZE * TABLE_SIZE - CELL_INDENT * (TABLE_SIZE - 1)) // 2
 INDENT_Y = (WINDOW_HEIGHT - CELL_SIZE * TABLE_SIZE - CELL_INDENT * (TABLE_SIZE - 1)) // 2
-
+FONT_SIZE = CELL_SIZE // 4
+SOME_CONSTANT_FOR_TEXT_CENTERED_Y_PLACEMENT = 0.48
 """
 By yangshun - https://github.com/yangshun/2048-python/
 Converted to (r,g,b) tuples from hex strings

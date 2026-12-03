@@ -1,6 +1,6 @@
 import arcade
 from pyglet.event import EVENT_HANDLE_STATE
-from game.config import WINDOW_TITLE, WINDOW_HEIGHT, WINDOW_WIDTH, CELL_SIZE, INDENT_X, INDENT_Y, CELL_INDENT, TEXT_COLOR_DICT, CELL_COLOR_DICT
+from game.config import *
 import game.game_cycle as game_cycle
 
 
@@ -20,9 +20,9 @@ def draw_table(table_size: int, table: list[list[int]]):
 			if table[i][j] != 0:
 				text = str(1 << table[i][j])
 			arcade.draw_text(text, INDENT_X + j * (CELL_SIZE + CELL_INDENT) + CELL_SIZE // 2,
-			                 INDENT_Y + (len(table) - i - 1) * (CELL_SIZE + CELL_INDENT) + CELL_SIZE // 2,
+			                 INDENT_Y + (len(table) - i - 1) * (CELL_SIZE + CELL_INDENT) + CELL_SIZE // 2 - FONT_SIZE * SOME_CONSTANT_FOR_TEXT_CENTERED_Y_PLACEMENT,
 			                 TEXT_COLOR_DICT[table[i][j]],
-			                 24, anchor_x="center", anchor_y="center")
+			                 FONT_SIZE, anchor_x="center", anchor_y="baseline", bold=True)
 
 
 class Window(arcade.Window):
