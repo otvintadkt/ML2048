@@ -62,3 +62,6 @@ class Game:
 			self._table.random_place()
 			self._can_place_random = False
 		return True
+
+	def get_score(self) -> int:
+		return self._table.get_score()

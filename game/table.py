@@ -94,6 +94,14 @@ class Table:
 				return True
 		return False
 
+	def get_score(self) -> int:
+		summa = 0
+		for i in range(self.n):
+			for j in range(self.n):
+				if self._table[i][j] > 1:
+					summa += (self._table[i][j] - 1) * (1 << (self._table[i][j] - 1))
+		return summa
+
 	def __str__(self) -> str:
 		output = ""
 		ljust_val = 3
