@@ -1,6 +1,6 @@
 import arcade
 from pyglet.event import EVENT_HANDLE_STATE
-from game.config import *
+from config import *
 import game.game_cycle as game_cycle
 
 

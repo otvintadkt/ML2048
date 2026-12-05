@@ -1,4 +1,4 @@
-import random
+import random, copy
 
 
 class Table:
@@ -94,6 +94,44 @@ class Table:
 				return True
 		return False
 
+	def can_move_right(self) -> bool:
+		for i in range(self.n):
+			for j in range(self.n - 1):
+				if self._table[i][j] != 0 and (self._table[i][j + 1] == self._table[i][j] or self._table[i][j + 1] == 0):
+					return True
+		return False
+
+	def can_move_left(self):
+		backup = copy.deepcopy(self._table)
+		self.move_left()
+		if backup != self._table:
+			self._table = copy.deepcopy(backup)
+			return True
+		return False
+
+	def can_move_up(self):
+		backup = copy.deepcopy(self._table)
+		self.move_up()
+		if backup != self._table:
+			self._table = copy.deepcopy(backup)
+			return True
+		return False
+
+	def can_move_down(self):
+		backup = copy.deepcopy(self._table)
+		self.move_down()
+		if backup != self._table:
+			self._table = copy.deepcopy(backup)
+			return True
+		return False
+
+	def get_valid_moves(self) -> list[bool]:
+		return [self.can_move_right(),
+		        self.can_move_up(),
+		        self.can_move_left(),
+		        self.can_move_down()
+		        ]
+
 	def get_score(self) -> int:
 		summa = 0
 		for i in range(self.n):
@@ -114,3 +152,6 @@ class Table:
 				output += " "
 			output += "\n"
 		return output
+
+	def get_table(self) -> list[list[int]]:
+		return self._table

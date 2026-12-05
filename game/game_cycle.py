@@ -1,8 +1,10 @@
+import math
+
 import game.table as Table
 
 
 class Game:
-	_moves = {'r': 0, 'd': 1, 'l': 2, 'u': 3, 'R': 0, 'D': 1, 'L': 2, 'U': 3}
+	_moves = {'r': 0, 'u': 1, 'l': 2, 'd': 3, 'R': 0, 'U': 1, 'L': 2, 'D': 3}
 	_moves_auto = ['r', 'd', 'l', 'u']
 
 	def __init__(self, table_size: int):
@@ -39,23 +41,29 @@ class Game:
 			self._can_place_random = False
 		return True
 
-	def make_move_key_press(self, move: str) -> bool:
-		move = self._moves[move]
+	def make_move_key_press(self, move: str | int) -> bool:
+		if isinstance(move, str) and move in self._moves.keys():
+			move = self._moves[move]
+		elif isinstance(move, int) and 0 <= move < 4:
+			pass
+		else:
+			return False
 		success: bool = False
 		if move == 0:
 			success = self._table.move_right()
 		elif move == 1:
-			success = self._table.move_down()
+			success = self._table.move_up()
 		elif move == 2:
 			success = self._table.move_left()
 		else:
-			success = self._table.move_up()
+			success = self._table.move_down()
 		if not self._table.can_move():
 			self.game_over = True
 			return False
 		if success:
 			self._can_place_random = True
 		else:
+			print(f"tried move {move}")
 			print("Can't move in this direction. Try again")
 			return False
 		if self._can_place_random:
@@ -65,3 +73,12 @@ class Game:
 
 	def get_score(self) -> int:
 		return self._table.get_score()
+
+	def get_log_score(self) -> float:
+		return math.log2(float(self.get_score()))
+
+	def get_valid_moves(self) -> list[bool]:
+		return self._table.get_valid_moves()
+
+	def get_table(self) -> list[list[int]]:
+		return self._table.get_table()
