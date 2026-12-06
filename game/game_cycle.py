@@ -1,3 +1,4 @@
+import copy
 import math
 
 import game.table as Table
@@ -63,8 +64,6 @@ class Game:
 		if success:
 			self._can_place_random = True
 		else:
-			print(f"tried move {move}")
-			print("Can't move in this direction. Try again")
 			return False
 		if self._can_place_random:
 			self._table.random_place()
@@ -75,6 +74,8 @@ class Game:
 		return self._table.get_score()
 
 	def get_log_score(self) -> float:
+		if self.get_score() == 0:
+			return 0.
 		return math.log2(float(self.get_score()))
 
 	def get_valid_moves(self) -> list[bool]:
@@ -82,3 +83,11 @@ class Game:
 
 	def get_table(self) -> list[list[int]]:
 		return self._table.get_table()
+
+	def get_power_table(self) -> list[list[int]]:
+		t = self.get_table()
+		t = copy.deepcopy(t)
+		for i in range(self._table.n):
+			for j in range(self._table.n):
+				t[i][j] = (1 << t[i][j])
+		return t
