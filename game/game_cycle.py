@@ -84,6 +84,12 @@ class Game:
 	def get_table(self) -> list[list[int]]:
 		return self._table.get_table()
 
+	def get_eq_list(self) -> list[bool]:
+		return self._table.eq_list()
+
+	def get_cnt_empty(self) -> float:
+		return self._table.cnt_empty()
+
 	def get_power_table(self) -> list[list[int]]:
 		t = self.get_table()
 		t = copy.deepcopy(t)

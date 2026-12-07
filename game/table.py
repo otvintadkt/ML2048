@@ -155,3 +155,21 @@ class Table:
 
 	def get_table(self) -> list[list[int]]:
 		return self._table
+
+	def eq_list(self) -> list[bool]:
+		l: list[bool] = []
+		for i in range(self.n):
+			for j in range(self.n - 1):
+				l.append((self._table[i][j] != 0) and (self._table[i][j] == self._table[i][j + 1]))
+		for i in range(self.n):
+			for j in range(self.n - 1):
+				l.append((self._table[j][i] != 0) and (self._table[j][i] == self._table[j + 1][i]))
+		return l
+
+	def cnt_empty(self) -> float:
+		cnt_empty = 0
+		for i in range(self.n):
+			for j in range(self.n):
+				cnt_empty += (self._table[i][j] == 0)
+		return cnt_empty / (self.n * self.n)
+
