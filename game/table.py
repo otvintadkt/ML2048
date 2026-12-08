@@ -137,7 +137,7 @@ class Table:
 		for i in range(self.n):
 			for j in range(self.n):
 				if self._table[i][j] > 1:
-					summa += (self._table[i][j] - 1) * (1 << (self._table[i][j] - 1))
+					summa += (self._table[i][j] - 1) * (1 << self._table[i][j])
 		return summa
 
 	def __str__(self) -> str:

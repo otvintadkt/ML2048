@@ -256,6 +256,21 @@ public:
         }
         return eq_list;
     }
+    std::vector<int32_t> get_dif_table() {
+        std::vector<int32_t> dif_list;
+        dif_list.reserve(2 * side_len * (side_len - 1));
+        for (ptrdiff_t row_id = 0; row_id < side_len; ++row_id) {
+            for (ptrdiff_t col_id = 0; col_id < side_len - 1; ++col_id) {
+                dif_list.push_back(table[row_id][col_id] - table[row_id][col_id + 1]);
+            }
+        }
+        for (ptrdiff_t row_id = 0; row_id < side_len - 1; ++row_id) {
+            for (ptrdiff_t col_id = 0; col_id < side_len; ++col_id) {
+                dif_list.push_back(table[row_id][col_id] - table[row_id + 1][col_id]);
+            }
+        }
+        return dif_list;
+    }
 };
 
 class Game {
@@ -272,6 +287,10 @@ public:
         return {table.can_move_right(), table.can_move_up(), table.can_move_left(), table.can_move_down()};
     }
     bool make_move(int32_t dir) {
+        if (!table.can_move()) {
+            game_over = true;
+            return false;
+        }
         return table.make_move(dir);
     }
     std::vector<int32_t> get_table() {
@@ -286,8 +305,14 @@ public:
     int32_t get_score() {
         return table.get_score();
     }
+    bool is_game_over() {
+        return game_over;
+    }
+    std::vector<int32_t> get_dif_table() {
+        return table.get_dif_table();
+    }
 };
-
+// g++ -O3 -Wall -shared -std=c++11 -fPIC $(python3 -m pybind11 --includes) ./cpp_game/table.cpp -o cpp_2048$(python3-config --extension-suffix)
 PYBIND11_MODULE(cpp_2048, m) {
     py::class_<Game>(m, "Game")
     .def(py::init<ptrdiff_t>())
@@ -296,5 +321,7 @@ PYBIND11_MODULE(cpp_2048, m) {
     .def("make_move", &Game::make_move)
     .def("get_eq_list", &Game::get_eq_list)
     .def("get_empty_cells_share", &Game::get_empty_cells_share)
-    .def("get_score", &Game::get_score);
+    .def("get_score", &Game::get_score)
+    .def("is_game_over", &Game::is_game_over)
+    .def("get_dif_table", &Game::get_dif_table);
 }

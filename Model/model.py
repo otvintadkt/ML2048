@@ -6,9 +6,9 @@ class V1(nn.Module):
 	def __init__(self, table_side: int):
 		super().__init__()
 		self.net = nn.Sequential(
-			nn.Linear(table_side * table_side + table_side * (table_side - 1) * 2 + 1, 128),
+			nn.Linear(table_side * table_side + table_side * (table_side - 1) * 4 + 1, 256),
 			nn.ReLU(),
-			nn.Linear(128, 128),
+			nn.Linear(256, 128),
 			nn.ReLU(),
 			nn.Linear(128, 4)
 		)

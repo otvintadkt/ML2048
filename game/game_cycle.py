@@ -42,7 +42,7 @@ class Game:
 			self._can_place_random = False
 		return True
 
-	def make_move_key_press(self, move: str | int) -> bool:
+	def make_move(self, move: str | int) -> bool:
 		if isinstance(move, str) and move in self._moves.keys():
 			move = self._moves[move]
 		elif isinstance(move, int) and 0 <= move < 4:
@@ -87,7 +87,7 @@ class Game:
 	def get_eq_list(self) -> list[bool]:
 		return self._table.eq_list()
 
-	def get_cnt_empty(self) -> float:
+	def get_empty_cells_share(self) -> float:
 		return self._table.cnt_empty()
 
 	def get_power_table(self) -> list[list[int]]:
@@ -97,3 +97,6 @@ class Game:
 			for j in range(self._table.n):
 				t[i][j] = (1 << t[i][j])
 		return t
+
+	def is_game_over(self) -> bool:
+		return self.game_over

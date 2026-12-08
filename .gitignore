@@ -4,3 +4,4 @@ __pycache__/
 .env
 weights/
 .vscode/
+__pycache__/
