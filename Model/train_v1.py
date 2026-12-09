@@ -1,78 +1,105 @@
-from config import TABLE_SIZE
 from cpp_2048 import Game
-from Model.model import V1
-import torch
 import matplotlib.pyplot as plt
-import time
-
-model = V1(4)
-optimizer = torch.optim.Adam(model.parameters(), lr=1e-4)
-scores = []
-sum_scores = 0
+import torch
+from Model.model import V1
+from config import TABLE_SIZE
 
 gamma = 0.99
-avg_len = 100
-best_score = 0
-start_time = time.time()
-for e in range(25_000):
-	rewards = []
-	log_probs = []
-	entropies = []
-	game = Game(TABLE_SIZE)
+num_epochs = 2000
+logging_num_epochs = 40
+batch_size = 64
+model = V1(TABLE_SIZE)
+optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
+plt_scores = []
+plt_loss = []
+for e in range(num_epochs):
+	all_states  = [[] for _ in range(batch_size)]
+	all_masks   = [[] for _ in range(batch_size)]
+	all_rewards = [[] for _ in range(batch_size)]
+	all_moves = [[] for _ in range(batch_size)]
+	games = [Game(TABLE_SIZE) for _ in range(batch_size)]
+	active_games_ids = [i for i in range(batch_size)]
+	with torch.no_grad():
+		while active_games_ids:
+			prev_scores = [games[i].get_score() for i in active_games_ids]
 
-	while not game.is_game_over():
-		prev_score = game.get_score()
-		table_t = torch.tensor(game.get_table(), dtype=torch.float32).flatten()
-		eq_table_t = torch.tensor(game.get_eq_list(), dtype=torch.float32).flatten()
-		dif_table_t = torch.tensor(game.get_dif_table(), dtype=torch.float32).flatten()
-		cnt_empty: float = game.get_empty_cells_share()
-		table_t = torch.cat([table_t, eq_table_t, dif_table_t, torch.tensor([cnt_empty,], dtype=torch.float32)], dim=0).flatten()
-		valid_t = torch.tensor(game.get_valid_moves(), dtype=torch.float32).flatten()
+			masks = [games[i].get_valid_moves() for i in active_games_ids]
+			tables = [
+				games[i].get_table() +
+				games[i].get_eq_list() +
+				games[i].get_dif_table() +
+				[games[i].get_empty_cells_share()]
+				for i in active_games_ids
+			]
 
-		probability: torch.Tensor = model(table_t, valid_t)
+			masks_t = torch.tensor(masks, dtype=torch.float32)
+			tables_t = torch.tensor(tables, dtype=torch.float32)
 
-		distribution = torch.distributions.Categorical(probs=probability)
-		chosen_move = distribution.sample()
-		log_prob = distribution.log_prob(chosen_move)
-		game.make_move(chosen_move.item())
+			probs: torch.Tensor = model(tables_t, masks_t)
+			dist = torch.distributions.Categorical(probs=probs)
+			chosen_moves = dist.sample()
 
-		score = game.get_score()
-		reward = score - prev_score
+			next_active_games = []
+			for i, game_idx in enumerate(active_games_ids):
+				move = chosen_moves[i].item()
+				games[game_idx].make_move(move)
+				reward = games[game_idx].get_score() - prev_scores[i]
 
-		log_probs.append(log_prob)
-		entropies.append(distribution.entropy())
-		rewards.append(reward)
+				all_states[game_idx].append(tables[i])
+				all_masks[game_idx].append(masks[i])
+				all_moves[game_idx].append(move)
+				all_rewards[game_idx].append(reward)
 
-	returns = []
-	G = 0
-	for r in reversed(rewards):
-		G = r + gamma * G
-		returns.append(G)
-	returns.reverse()
-	returns = torch.tensor(returns, dtype=torch.float32)
-	returns = (returns - returns.mean()) / (returns.std() + 1e-8)
+				if not games[game_idx].is_game_over():
+					next_active_games.append(game_idx)
 
-	loss = 0
-	for log_prob, G, entropy in zip(log_probs, returns, entropies):
-		loss += -log_prob * G - 0.04 * entropy
+			active_games_ids = next_active_games
+
+	lined_states  = []
+	lined_masks   = []
+	lined_moves   = []
+	all_returns   = []
+
+	for i in range(batch_size):
+		R = 0.0
+		returns = []
+		for r in reversed(all_rewards[i]):
+			R = r + gamma * R
+			returns.append(R)
+		returns.reverse()
+
+		lined_masks.extend(all_masks[i])
+		lined_moves.extend(all_moves[i])
+		lined_states.extend(all_states[i])
+		all_returns.extend(returns)
+
+	states_t = torch.tensor(lined_states, dtype=torch.float32)
+	moves_t = torch.tensor(lined_moves, dtype=torch.float32)
+	masks_t = torch.tensor(lined_masks, dtype=torch.float32)
+	returns_t = torch.tensor(all_returns, dtype=torch.float32)
+	returns_t = (returns_t - returns_t.mean()) / (returns_t.std() + 1e-9)
 
 	optimizer.zero_grad()
-	loss.backward()
+	total_steps = len(returns_t)
+
+	chunk_size = 256
+	for start in range(0, total_steps, chunk_size):
+		end = start + chunk_size
+		probs = model(states_t[start:end], masks_t[start:end])
+		dist = torch.distributions.Categorical(probs=probs)
+
+		log_probs = dist.log_prob(moves_t[start:end])
+		entropies = dist.entropy()
+
+		loss = (-log_probs * returns_t[start:end] - 0.05 * entropies).sum() / total_steps
+		loss.backward()
+
 	optimizer.step()
 
-	sum_scores += game.get_score()
-	if (e + 1) % avg_len == 0:
-		avg_score = sum_scores / avg_len
-		scores.append(avg_score)
-		if avg_score > best_score:
-			best_score = avg_score
-			# torch.save(model.state_dict(), "../weights/v1_2048_best.pth")
-		# torch.save(model.state_dict(), f"v1_2048_{e+1}_{avg_score:.2f}")
-		print(f"ep: {e + 1}, avg{avg_len} score: {sum_scores / avg_len}, loss: {loss.item()}")
-		sum_scores = 0
+	if (e + 1) % logging_num_epochs == 0:
+		avg_score = sum(g.get_score() for g in games) / batch_size
+		plt_scores.append(avg_score)
+		print(f"ep: {e + 1}, avg_score: {avg_score:.2f}")
 
-print(f"Time: {time.time() - start_time}")
-
-plt.plot(scores)
+plt.plot(plt_scores)
 plt.savefig("scores.png")
-plt.savefig("../images/scores.png")
