@@ -219,6 +219,9 @@ public:
         }
         return t;
     }
+    std::vector<std::vector<int8_t>> get_2d_table() {
+        return table;
+    }
     double get_empty_cells_share() {
         return static_cast<double>(get_number_of_empty_cells()) / (side_len * side_len);
     }
@@ -311,6 +314,9 @@ public:
     std::vector<int32_t> get_dif_table() {
         return table.get_dif_table();
     }
+    std::vector<std::vector<int8_t>> get_2d_table() {
+        return table.get_2d_table();
+    }
 };
 // g++ -O3 -Wall -shared -std=c++11 -fPIC $(python3 -m pybind11 --includes) ./cpp_game/table.cpp -o cpp_2048$(python3-config --extension-suffix)
 PYBIND11_MODULE(cpp_2048, m) {
@@ -323,5 +329,6 @@ PYBIND11_MODULE(cpp_2048, m) {
     .def("get_empty_cells_share", &Game::get_empty_cells_share)
     .def("get_score", &Game::get_score)
     .def("is_game_over", &Game::is_game_over)
-    .def("get_dif_table", &Game::get_dif_table);
+    .def("get_dif_table", &Game::get_dif_table)
+    .def("get_2d_table", &Game::get_2d_table);
 }

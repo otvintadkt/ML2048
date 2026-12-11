@@ -33,6 +33,7 @@ nvidia-nvshmem-cu13==3.7.2
 nvidia-nvtx==13.2.86
 packaging==26.4
 pillow==11.3.0
+pybind11==3.1.0
 pycparser==3.12
 pyglet==2.1.19
 pymunk==6.9.0

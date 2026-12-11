@@ -43,5 +43,15 @@ class Window(arcade.Window):
 			self._game.make_move_key_press(move)
 
 
+class Window2(arcade.Window):
+	def __init__(self, table: list[list[int]]):
+		super().__init__(WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_TITLE)
+		self.table = table
+		self.table_size = len(table)
+	def on_draw(self):
+		self.clear()
+		draw_table(self.table_size, self.table)
+
+
 def run():
 	arcade.run()
