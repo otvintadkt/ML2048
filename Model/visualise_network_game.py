@@ -5,6 +5,8 @@ from config import TABLE_SIZE
 import game.game_graphics as game_graphics
 from game.game_graphics import Window2
 
+# python3 -m Model.visualise_network_game
+# Just launching the code in VSCode or PyCharm may not work
 best_weights_path = "Model/model_10k.pt"
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 model = V1(TABLE_SIZE).to(device)
