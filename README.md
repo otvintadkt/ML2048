@@ -4,6 +4,9 @@ System requirements:
 * Linux or MacOS (Windows support not guaranteed)
 * g++ supporting C++ 11 or higher
 * Python 3.10+
+
+The following instruction may not work in in-app terminal (VSCode, PyCharm)
+
 To see the model in action you need to do this:
 ```
 1. git clone https://github.com/otvintadkt/ML2048
