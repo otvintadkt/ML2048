@@ -9,7 +9,7 @@ gamma = 0.99
 num_epochs = 5000
 logging_num_epochs = 100
 batch_size = 1024
-best_weights_path = "Model/best_model_4975.pt"
+best_weights_path = "Model/model_10k.pt"
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 model = V1(TABLE_SIZE).to(device)
