@@ -276,6 +276,208 @@ public:
     }
 };
 
+class Table4 {
+private:
+    std::mt19937 rng;
+    std::array<uint16_t, 4> table;
+    std::uniform_int_distribution dev_numb(1, 10);
+    inline uint32_t col1(const uint16_t row) {
+        return row & 0b1111'0000'0000'0000;
+    }
+    inline uint32_t col2(const uint16_t row) {
+        return row & 0b0000'1111'0000'0000;
+    }
+    inline uint32_t col3(const uint16_t row) {
+        return row & 0b0000'0000'1111'0000;
+    }
+    inline uint32_t col4(const uint16_t row) {
+        return row & 0b0000'0000'0000'1111;
+    }
+    constexpr std::array<uint16_t, 65536> calc_move_right() {
+        std::array<uint16_t, 65536> a;
+        for (uint16_t row = 0; row < 65536; ++row) {
+            uint16_t cur_row = row;
+            std::array<bool, 4> setted{false, false, false, false};
+            for (int32_t i = 2; i >= 0; --i) {
+                int32_t cur_col = i;
+            }
+        }
+    }
+public:
+    std::array<uint32_t, 16> get_flat_table() {
+        std::array<uint32_t, 16> a;
+        a[0] = col1(table[0]);
+        a[1] = col2(table[0]);
+        a[2] = col3(table[0]);
+        a[3] = col4(table[0]);
+
+        a[4] = col1(table[1]);
+        a[5] = col2(table[1]);
+        a[6] = col3(table[1]);
+        a[7] = col4(table[1]);
+
+        a[8]  = col1(table[2]);
+        a[9]  = col2(table[2]);
+        a[10] = col3(table[2]);
+        a[11] = col4(table[2]);
+
+        a[12] = col1(table[3]);
+        a[13] = col2(table[3]);
+        a[14] = col3(table[3]);
+        a[15] = col4(table[3]);
+        return a;
+    }
+    std::array<uint32_t, 24> get_dif_table() {
+        std::array<uint32_t, 24> a;
+        a[0] = col1(table[0]) - col2(table[0]);
+        a[1] = col2(table[0]) - col3(table[0]);
+        a[2] = col3(table[0]) - col4(table[0]);
+
+        a[3] = col1(table[1]) - col2(table[1]);
+        a[4] = col2(table[1]) - col3(table[1]);
+        a[5] = col3(table[1]) - col4(table[1]);
+
+        a[6] = col1(table[2]) - col2(table[2]);
+        a[7] = col2(table[2]) - col3(table[2]);
+        a[8] = col3(table[2]) - col4(table[2]);
+
+        a[9 ] = col1(table[3]) - col2(table[3]);
+        a[10] = col2(table[3]) - col3(table[3]);
+        a[11] = col3(table[3]) - col4(table[3]);
+
+        a[12] = col1(table[0]) - col1[table[1]];
+        a[13] = col1(table[1]) - col1[table[2]];
+        a[14] = col1(table[2]) - col1[table[3]];
+
+        a[15] = col2(table[0]) - col2[table[1]];
+        a[16] = col2(table[1]) - col2[table[2]];
+        a[17] = col2(table[2]) - col2[table[3]];
+
+        a[18] = col3(table[0]) - col3[table[1]];
+        a[19] = col3(table[1]) - col3[table[2]];
+        a[20] = col3(table[2]) - col3[table[3]];
+
+        a[21] = col4(table[0]) - col4[table[1]];
+        a[22] = col4(table[1]) - col4[table[2]];
+        a[23] = col4(table[2]) - col4[table[3]];
+        return a;
+    }
+    std::array<bool, 24> get_eq_table() {
+        std::array<uint16_t, 24> a;
+        a[0] = col1(table[0]) == col2(table[0]);
+        a[1] = col2(table[0]) == col3(table[0]);
+        a[2] = col3(table[0]) == col4(table[0]);
+
+        a[3] = col1(table[1]) == col2(table[1]);
+        a[4] = col2(table[1]) == col3(table[1]);
+        a[5] = col3(table[1]) == col4(table[1]);
+
+        a[6] = col1(table[2]) == col2(table[2]);
+        a[7] = col2(table[2]) == col3(table[2]);
+        a[8] = col3(table[2]) == col4(table[2]);
+
+        a[9 ] = col1(table[3]) == col2(table[3]);
+        a[10] = col2(table[3]) == col3(table[3]);
+        a[11] = col3(table[3]) == col4(table[3]);
+
+        a[12] = col1(table[0]) == col1[table[1]];
+        a[13] = col1(table[1]) == col1[table[2]];
+        a[14] = col1(table[2]) == col1[table[3]];
+
+        a[15] = col2(table[0]) == col2[table[1]];
+        a[16] = col2(table[1]) == col2[table[2]];
+        a[17] = col2(table[2]) == col2[table[3]];
+
+        a[18] = col3(table[0]) == col3[table[1]];
+        a[19] = col3(table[1]) == col3[table[2]];
+        a[20] = col3(table[2]) == col3[table[3]];
+
+        a[21] = col4(table[0]) == col4[table[1]];
+        a[22] = col4(table[1]) == col4[table[2]];
+        a[23] = col4(table[2]) == col4[table[3]];
+        return a;
+    }
+    inline double get_empty_cells_share() {
+        int32_t cnt = col1(table[0]) + col2(table[0]) + col3(table[0]) + col4(table[0]);
+        cnt += col1(table[1]) + col2(table[1]) + col3(table[1]) + col4(table[1]);
+        cnt += col1(table[2]) + col2(table[2]) + col3(table[2]) + col4(table[2]);
+        cnt += col1(table[3]) + col2(table[3]) + col3(table[3]) + col4(table[3]);
+        return static_cast<double>(cnt) / 16.;
+    }
+    bool random_place() {
+        std::vector<std::pair<int32_t, int32_t>> zero_coords;
+        zero_coords.reserve(16);
+        if (col1(table[0]) == 0) zero_coords.push_back({0, 0});
+        if (col2(table[0]) == 0) zero_coords.push_back({0, 1});
+        if (col3(table[0]) == 0) zero_coords.push_back({0, 2});
+        if (col4(table[0]) == 0) zero_coords.push_back({0, 3});
+
+        if (col1(table[1]) == 0) zero_coords.push_back({1, 0});
+        if (col2(table[1]) == 0) zero_coords.push_back({1, 1});
+        if (col3(table[1]) == 0) zero_coords.push_back({1, 2});
+        if (col4(table[1]) == 0) zero_coords.push_back({1, 3});
+
+        if (col1(table[2]) == 0) zero_coords.push_back({2, 0});
+        if (col2(table[2]) == 0) zero_coords.push_back({2, 1});
+        if (col3(table[2]) == 0) zero_coords.push_back({2, 2});
+        if (col4(table[2]) == 0) zero_coords.push_back({2, 3});
+
+        if (col1(table[3]) == 0) zero_coords.push_back({3, 0});
+        if (col2(table[3]) == 0) zero_coords.push_back({3, 1});
+        if (col3(table[3]) == 0) zero_coords.push_back({3, 2});
+        if (col4(table[3]) == 0) zero_coords.push_back({3, 3});
+        if (zero_coords.size() == 0) return false
+        std::uniform_int_distribution dev(0, static_cast<int32_t>(zero_coords.size()) - 1);
+        int32_t cord_id = dev(rng());
+        int32_t numb = (dev_numb(rng()) == 1 ? 1 : 2);
+        int32_t row_id = zero_coords[cord_id].first;
+        int32_t col_id = zero_coords[cord_id].second;
+
+        table[row_id] += numb << (12 - 4 * col_id);
+        return true;
+    }
+    int32_t get_score() {
+        int32_t sum = 0;
+        for (int32_t row_id = 0; row_id < 4; ++row_id) {
+            int32_t c1 = col1(table[i]);
+            int32_t c2 = col2(table[i]);
+            int32_t c3 = col3(table[i]);
+            int32_t c4 = col4(table[i]);
+            sum += std::max(c1 - 1, 0) * (1 << c1);
+            sum += std::max(c2 - 1, 0) * (1 << c2);
+            sum += std::max(c3 - 1, 0) * (1 << c3);
+            sum += std::max(c4 - 1, 0) * (1 << c4);
+        }
+        return sum;
+    }
+    std::array<std::array<int32_t, 4>, 4> get_2d_table() {
+        std::array<std::array<int32_t, 4>, 4> a;
+        a[0][0] = col1(table[0]);
+        a[0][1] = col2(table[0]);
+        a[0][2] = col3(table[0]);
+        a[0][3] = col4(table[0]);
+
+        a[1][0] = col1(table[1]);
+        a[1][1] = col2(table[1]);
+        a[1][2] = col3(table[1]);
+        a[1][3] = col4(table[1]);
+        
+        a[2][0] = col1(table[2]);
+        a[2][1] = col2(table[2]);
+        a[2][2] = col3(table[2]);
+        a[2][3] = col4(table[2]);
+        
+        a[3][0] = col1(table[3]);
+        a[3][1] = col2(table[3]);
+        a[3][2] = col3(table[3]);
+        a[3][3] = col4(table[3]);
+        return a;
+    }
+    bool can_move_right() {
+        
+    }
+};
+
 class Game {
 private:
     ptrdiff_t n;
