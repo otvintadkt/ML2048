@@ -12,9 +12,19 @@ batch_size = 1024
 best_weights_path = "Model/model_10k.pt"
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+state_dict = torch.load(best_weights_path, map_location=device)
+old_w = state_dict["model_state_dict"]["net.0.weight"]
+
 model = V1(TABLE_SIZE).to(device)
-model.load_state_dict(torch.load(best_weights_path)["model_state_dict"])
-print(torch.load(best_weights_path)["best_score"])
+
+w = model.net[0].weight.data
+w.zero_()
+w[:, :old_w.shape[1]] = old_w
+
+state_dict["model_state_dict"]["net.0.weight"] = w
+model.load_state_dict(state_dict["model_state_dict"])
+
+print(torch.load(best_weights_path, map_location=device)["best_score"])
 optimizer = torch.optim.Adam(model.parameters(), lr=1e-4)
 plt_scores = []
 plt_loss = []
@@ -43,6 +53,7 @@ for e in range(num_epochs):
 				games[i].get_table() +
 				games[i].get_eq_list() +
 				games[i].get_dif_table() +
+				games[i].get_diag_dif_table() +
 				[games[i].get_empty_cells_share()]
 				for i in active_games_ids
 			]

@@ -274,6 +274,21 @@ public:
         }
         return dif_list;
     }
+    std::vector<int32_t> get_diag_dif_table() {
+        std::vector<int32_t> dif_list;
+        dif_list.reserve(2 * (side_len - 1) * (side_len - 1));
+        for (ptrdiff_t row_id = 0; row_id < side_len - 1; ++row_id) {
+            for (ptrdiff_t col_id = 0; col_id < side_len - 1; ++col_id) {
+                dif_list.push_back(table[row_id + 1][col_id + 1] - table[row_id][col_id]);
+            }
+        }
+        for (ptrdiff_t row_id = 0; row_id < side_len - 1; ++row_id) {
+            for (ptrdiff_t col_id = 1; col_id < side_len; ++col_id) {
+                dif_list.push_back(table[row_id + 1][col_id - 1] - table[row_id][col_id]);
+            }
+        }
+        return dif_list;
+    }
 };
 
 class Game {
@@ -317,6 +332,9 @@ public:
     std::vector<std::vector<int8_t>> get_2d_table() {
         return table.get_2d_table();
     }
+    std::vector<int32_t> get_diag_dif_table() {
+        return table.get_diag_dif_table();
+    }
 };
 // g++ -O3 -Wall -shared -std=c++11 -fPIC $(python3 -m pybind11 --includes) ./cpp_game/table.cpp -o cpp_2048$(python3-config --extension-suffix)
 PYBIND11_MODULE(cpp_2048, m) {
@@ -330,5 +348,6 @@ PYBIND11_MODULE(cpp_2048, m) {
     .def("get_score", &Game::get_score)
     .def("is_game_over", &Game::is_game_over)
     .def("get_dif_table", &Game::get_dif_table)
-    .def("get_2d_table", &Game::get_2d_table);
+    .def("get_2d_table", &Game::get_2d_table)
+    .def("get_diag_dif_table", &Game::get_diag_dif_table);
 }
